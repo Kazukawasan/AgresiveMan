@@ -307,6 +307,84 @@ test("入力：知らない項目や型の違う値はエラーにし、入力�
   assert.deepEqual(input, copy);
 });
 
+/* ---------- 令和8年分（国税庁「源泉所得税の改正のあらまし」令和8年4月、タックスアンサーNo.1140 の表による） ---------- */
+
+const r8 = (input) => simulate(input, RULES.R8);
+
+test("令和8年分 記入例：基礎控除104万円・生命保険料控除5万円で還付54,300円、住民税は令和7年分と同じ", () => {
+  const r = r8({ ...SAMPLE, kosodate: true });
+  assert.equal(r.nenbun, "令和8年分");
+  assert.equal(r.kojo.kiso, 1040000);
+  assert.equal(r.kojo.seimei, 50000);
+  assert.equal(r.kojo.gokei, 2290000);
+  assert.equal(r.shotokuzei.kazei, 1670000);
+  assert.equal(r.shotokuzei.nenzei, 85200);
+  assert.equal(r.shotokuzei.sashihiki, -54300);
+  assert.equal(r.juminzei.gokei, 237700);
+  assert.equal(r.furusatoJogen, 56000);
+});
+
+test("令和8年分 基礎控除：489万円以下104万円・655万円以下67万円・2,350万円以下62万円", () => {
+  const cases = [
+    [1320000, 1040000], [1320001, 1040000],
+    [4890000, 1040000], [4890001, 670000],
+    [6550000, 670000], [6550001, 620000],
+    [23500000, 620000], [23500001, 480000],
+    [24000001, 320000], [24500001, 160000], [25000001, 0]
+  ];
+  for (const [zatsu, kiso] of cases) {
+    assert.equal(r8({ zatsu }).kojo.kiso, kiso, `合計所得 ${zatsu}`);
+  }
+  assert.equal(r8({ zatsu: 3000000 }).juminzei.kojo, 430000);   // 住民税は据え置き
+});
+
+test("令和8年分 給与所得控除：220万円以下は74万円、220万円超は改正なし", () => {
+  const cases = [[700000, 700000], [1900000, 740000], [2200000, 740000], [2210000, 743000], [3600000, 1160000], [8500000, 1950000]];
+  for (const [kyuyoShunyu, kojo] of cases) {
+    assert.equal(r8({ kyuyoShunyu }).shotoku.kyuyoKojo, kojo, `給与収入 ${kyuyoShunyu}`);
+  }
+});
+
+test("令和8年分 年収の壁：所得税は178万円、住民税の均等割は119万円まで", () => {
+  assert.equal(r8({ kyuyoShunyu: 1780000 }).shotokuzei.nenzei, 0);
+  assert.equal(r8({ kyuyoShunyu: 1800000 }).shotokuzei.nenzei, 1000);
+  assert.equal(r8({ kyuyoShunyu: 1190000 }).juminzei.kintowari, 0);
+  assert.equal(r8({ kyuyoShunyu: 1190001 }).juminzei.kintowari, 5000);
+});
+
+test("令和8年分 所得要件：配偶者控除・特定親族特別控除の境目が62万円", () => {
+  const haigu = (shotoku) => r8({ kyuyoShunyu: 5000000, haigu: { ari: true, shotoku } }).kojo;
+  assert.deepEqual([haigu(620000).haigu, haigu(620000).haiguTokubetsu], [380000, false]);
+  assert.deepEqual([haigu(620001).haigu, haigu(620001).haiguTokubetsu], [380000, true]);
+  assert.equal(haigu(1330000).haigu, 30000);
+  assert.equal(haigu(1330001).haigu, 0);
+  const kin = (s) => r8({ zatsu: 3000000, tokuteiShinzoku: [s] }).kojo.tokuteiShinzoku;
+  assert.deepEqual([620000, 620001, 850001, 1230000, 1230001].map(kin), [0, 630000, 610000, 30000, 0]);
+  // 均等割の非課税判定で数える配偶者も62万円以下
+  const kinto = (shotoku) => r8({ zatsu: 1010000, haigu: { ari: true, shotoku } }).juminzei.kintowari;
+  assert.equal(kinto(620000), 0);
+  assert.equal(kinto(620001), 5000);
+});
+
+test("令和8年分 住民税の調整控除：配偶者特別控除・特定親族特別控除に人的控除差は無い", () => {
+  const chosei = (input) => r8({ kyuyoShunyu: 3000000, shakai: 450000, ...input }).juminzei.chosei;
+  assert.equal(chosei({ haigu: { ari: true, shotoku: 620000 } }), 5000);   // 配偶者控除は5万円の差がある
+  assert.equal(chosei({ haigu: { ari: true, shotoku: 900000 } }), 2500);
+  assert.equal(chosei({ tokuteiShinzoku: [900000] }), 2500);
+});
+
+test("令和8年分 生命保険料控除：23歳未満の扶養親族がいれば一般（新制度）の上限が6万円", () => {
+  const seimei = (s) => r8({ kosodate: true, seimei: s }).kojo.seimei;
+  const cases = [[30000, 30000], [60000, 45000], [80000, 50000], [120000, 60000], [200000, 60000]];
+  for (const [ippanShin, kojo] of cases) assert.equal(seimei({ ippanShin }), kojo, `新生命保険料 ${ippanShin}`);
+  assert.equal(seimei({ ippanShin: 100000, ippanKyu: 60000 }), 60000);                       // 新55,000＋旧40,000、最高6万円
+  assert.equal(seimei({ ippanShin: 120000, kaigo: 80000, nenkinShin: 80000 }), 120000);      // 合計の上限は12万円のまま
+  assert.equal(seimei({ nenkinShin: 120000 }), 40000);                                       // 個人年金・介護医療は対象外
+  assert.equal(r8({ seimei: { ippanShin: 120000 } }).kojo.seimei, 40000);                    // 該当しなければ4万円
+  assert.equal(simulate({ kosodate: true, seimei: { ippanShin: 120000 } }).kojo.seimei, 40000);   // 令和7年分には無い
+  assert.equal(r8({ kosodate: true, seimei: { ippanShin: 120000 } }).juminzei.kojo - r8({}).juminzei.kojo, 28000);   // 住民税も対象外
+});
+
 test("ルールの表：上限が昇順で、速算式が区分の境目でつながっている", () => {
   const ascending = (table, name) => {
     for (let i = 1; i < table.length; i++) {
@@ -329,6 +407,7 @@ test("ルールの表：上限が昇順で、速算式が区分の境目でつ�
       continuous(R.seimei[zei].kyu, `${nenbun} 生命保険料（旧・${zei}）`);
       continuous(R.jishin[zei].choki, `${nenbun} 旧長期損害保険料（${zei}）`);
     }
+    if (R.seimei.shotokuzei.kosodate) continuous(R.seimei.shotokuzei.kosodate.shin, `${nenbun} 生命保険料（23歳未満の特例）`);
     continuous(R.zeiritsu, `${nenbun} 所得税の速算表`, (row, x) => x * row[1] - row[2]);
     ascending(R.kiso, `${nenbun} 基礎控除`);
     ascending(R.jumin.kiso, `${nenbun} 住民税の基礎控除`);
@@ -352,4 +431,6 @@ test("ルールは変更できない", () => {
   assert.ok(Object.isFrozen(R7));
   assert.ok(Object.isFrozen(R7.kiso[0]));
   assert.ok(Object.isFrozen(R7.fuyo.ippan));
+  assert.ok(Object.isFrozen(RULES.R8));
+  assert.ok(Object.isFrozen(RULES.R8.kiso[0]));
 });

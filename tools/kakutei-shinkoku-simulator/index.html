@@ -1,4 +1,4 @@
-<title>確定申告シミュレータ 令和7年分</title>
+<title>確定申告シミュレータ</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Noto+Serif+JP:wght@600&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -79,12 +79,6 @@ body{
 h1{
   font-family:"Noto Serif JP",serif;font-weight:600;
   font-size:1.45rem;letter-spacing:.02em;margin:0;text-wrap:balance;
-}
-.year-chip{
-  font-size:.72rem;font-weight:700;letter-spacing:.08em;
-  color:var(--accent);background:var(--accent-soft);
-  border:1px solid var(--rule-strong);border-radius:2px;
-  padding:3px 9px;white-space:nowrap;
 }
 .masthead p{margin:0;color:var(--ink-2);font-size:.82rem;flex:1 1 340px;min-width:0}
 
@@ -296,8 +290,11 @@ dl{margin:0}
 <header class="masthead">
   <div class="masthead-in">
     <h1>確定申告シミュレータ</h1>
-    <span class="year-chip">令和7年分（2025年分）</span>
-    <p>基礎控除の上乗せ特例、給与所得控除の最低保障65万円、特定親族特別控除の新設に対応。金額を入れると還付額・納付額と住民税の概算が即座に出ます。</p>
+    <div class="seg" role="radiogroup" aria-label="申告する年分">
+      <label><input type="radio" name="nenbun" value="R7"><span>令和7年分（2025年）</span></label>
+      <label><input type="radio" name="nenbun" value="R8" checked><span>令和8年分（2026年）</span></label>
+    </div>
+    <p><span data-year="R7" hidden>基礎控除の上乗せ特例、給与所得控除の最低保障65万円、特定親族特別控除の新設に対応。</span><span data-year="R8">基礎控除の最大104万円、給与所得控除の最低保障74万円、扶養などの所得要件62万円に対応。</span>金額を入れると還付額・納付額と住民税の概算が即座に出ます。</p>
   </div>
 </header>
 
@@ -387,6 +384,10 @@ dl{margin:0}
           <label class="row-label" for="i-life-gn">生命保険料（一般・新制度）<small>平成24年以降に契約</small></label>
           <div class="money-field"><input type="text" inputmode="numeric" id="i-life-gn" value="80000"><span class="unit">円</span></div>
         </div>
+        <div class="row" data-year="R8">
+          <label class="row-label" for="i-kosodate">23歳未満の扶養親族がいる<small>16歳未満の子も含む。いれば一般・新制度の控除の上限が4万円から6万円に上がります</small></label>
+          <div class="check"><input type="checkbox" id="i-kosodate" checked></div>
+        </div>
         <div class="row">
           <label class="row-label" for="i-life-go">生命保険料（一般・旧制度）<small>平成23年以前に契約</small></label>
           <div class="money-field"><input type="text" inputmode="numeric" id="i-life-go" value="0"><span class="unit">円</span></div>
@@ -446,7 +447,7 @@ dl{margin:0}
     </details>
 
     <details class="sheet" open>
-      <summary><span class="sheet-title">配偶者・扶養親族</span><span class="sheet-note">令和7年分から所得要件が58万円に</span></summary>
+      <summary><span class="sheet-title">配偶者・扶養親族</span><span class="sheet-note"><span data-year="R7" hidden>令和7年分から所得要件が58万円に</span><span data-year="R8">令和8年分から所得要件が62万円に</span></span></summary>
       <div class="sheet-body">
         <div class="row">
           <div class="row-label">配偶者</div>
@@ -456,7 +457,7 @@ dl{margin:0}
           </div>
         </div>
         <div class="row" data-sp="yes" hidden>
-          <label class="row-label" for="i-sp-shotoku">配偶者の合計所得金額<small>給与のみなら「収入 − 給与所得控除」。年収123万円＝所得58万円</small></label>
+          <label class="row-label" for="i-sp-shotoku">配偶者の合計所得金額<small>給与のみなら「収入 − 給与所得控除」。<span data-year="R7" hidden>年収123万円＝所得58万円</span><span data-year="R8">年収136万円＝所得62万円</span></small></label>
           <div class="money-field"><input type="text" inputmode="numeric" id="i-sp-shotoku" value="0"><span class="unit">円</span></div>
         </div>
         <div class="row" data-sp="yes" hidden>
@@ -464,13 +465,13 @@ dl{margin:0}
           <label class="check"><input type="checkbox" id="i-sp-old"><span>該当する</span></label>
         </div>
 
-        <p class="sheet-lead">扶養親族の人数（合計所得58万円以下の親族）</p>
+        <p class="sheet-lead">扶養親族の人数（合計所得<span data-year="R7" hidden>58万円</span><span data-year="R8">62万円</span>以下の親族）</p>
         <div class="row">
           <label class="row-label" for="i-f-ippan">一般の控除対象扶養親族<small>16〜18歳、23〜69歳</small></label>
           <input class="count-field" type="text" inputmode="numeric" id="i-f-ippan" value="1">
         </div>
         <div class="row">
-          <label class="row-label" for="i-f-tokutei">特定扶養親族<small>19〜22歳で合計所得58万円以下</small></label>
+          <label class="row-label" for="i-f-tokutei">特定扶養親族<small>19〜22歳で合計所得<span data-year="R7" hidden>58万円</span><span data-year="R8">62万円</span>以下</small></label>
           <input class="count-field" type="text" inputmode="numeric" id="i-f-tokutei" value="0">
         </div>
         <div class="row">
@@ -482,9 +483,9 @@ dl{margin:0}
           <input class="count-field" type="text" inputmode="numeric" id="i-f-rojin" value="0">
         </div>
 
-        <p class="sheet-lead">特定親族特別控除（令和7年分から新設）</p>
+        <p class="sheet-lead">特定親族特別控除</p>
         <div class="row">
-          <div class="row-label">対象者の合計所得金額<small>19〜22歳で合計所得58万円超123万円以下（給与収入123万円超188万円以下）。1人ずつ追加してください</small></div>
+          <div class="row-label">対象者の合計所得金額<small><span data-year="R7" hidden>19〜22歳で合計所得58万円超123万円以下（給与収入123万円超188万円以下）。</span><span data-year="R8">19〜22歳で合計所得62万円超123万円以下（給与収入136万円超197万円以下）。</span>1人ずつ追加してください</small></div>
           <div>
             <div class="kin-list" id="kin-list"></div>
             <button type="button" class="btn kin-add" id="btn-add-kin">対象者を追加</button>
@@ -555,7 +556,7 @@ dl{margin:0}
     </div>
 
     <div class="panel">
-      <div class="panel-head">所得税の計算<span>令和7年分</span></div>
+      <div class="panel-head">所得税の計算<span id="r-nenbun">令和8年分</span></div>
       <div class="panel-body">
         <dl>
           <div class="line"><dt>給与所得</dt><dd class="mono" id="r-kyuyo-shotoku">0</dd></div>
@@ -625,8 +626,11 @@ dl{margin:0}
   <div class="notes-in">
     <h3>この計算について</h3>
     <ul>
-      <li><b>対象は令和7年分（2025年1月〜12月の所得）</b>です。令和7年度税制改正により、基礎控除は本則58万円に加えて令和7年・8年分限定の上乗せがあり、合計所得132万円以下で95万円、336万円以下で88万円、489万円以下で68万円、655万円以下で63万円になります。給与所得控除の最低保障額は55万円から65万円に引き上げられました。</li>
-      <li><b>扶養親族・同一生計配偶者の所得要件</b>は48万円から58万円（給与収入103万円→123万円）になりました。19〜22歳の親族については、合計所得58万円超123万円以下でも段階的に控除が受けられる<b>特定親族特別控除</b>が新設されています。</li>
+      <li data-year="R7" hidden><b>対象は令和7年分（2025年1月〜12月の所得）</b>です。令和7年度税制改正により、基礎控除は本則58万円に加えて令和7年・8年分限定の上乗せがあり、合計所得132万円以下で95万円、336万円以下で88万円、489万円以下で68万円、655万円以下で63万円になります。給与所得控除の最低保障額は55万円から65万円に引き上げられました。</li>
+      <li data-year="R7" hidden><b>扶養親族・同一生計配偶者の所得要件</b>は48万円から58万円（給与収入103万円→123万円）になりました。19〜22歳の親族については、合計所得58万円超123万円以下でも段階的に控除が受けられる<b>特定親族特別控除</b>が新設されています。</li>
+      <li data-year="R8"><b>対象は令和8年分（2026年1月〜12月の所得）</b>です。令和8年度税制改正により、基礎控除は合計所得489万円以下で104万円、655万円以下で67万円、2,350万円以下で62万円になります。給与所得控除の最低保障額は74万円（給与収入220万円以下）です。給与だけの人は年収178万円まで所得税がかかりません。</li>
+      <li data-year="R8"><b>扶養親族・同一生計配偶者の所得要件</b>は58万円から62万円（給与収入123万円→136万円）になりました。19〜22歳の親族は、合計所得62万円超123万円以下なら<b>特定親族特別控除</b>の対象です。</li>
+      <li data-year="R8"><b>生命保険料控除</b>は、23歳未満の扶養親族がいる人に限り、一般（新制度）の上限が4万円から6万円に上がります。3区分の合計の上限12万円と、住民税の控除額は変わりません。</li>
       <li><b>給与所得控除額</b>は速算式で計算しています。給与収入660万円未満の場合、実際の申告では4,000円刻みの「給与所得の金額の表」を使うため、数百円程度ずれることがあります。</li>
       <li><b>住民税は概算</b>です。税率は所得割10%・均等割5,000円（森林環境税1,000円を含む）という標準的な自治体を前提にしています。お住まいの自治体によって均等割の額や超過税率が異なります。住民税の基礎控除は43万円で据え置かれています。</li>
       <li><b>対応していない項目</b>：株式・不動産の譲渡所得、退職所得、山林所得などの分離課税、雑損控除、繰越損失、外国税額控除の詳細計算。これらがある場合は結果が変わります。</li>
@@ -643,7 +647,7 @@ dl{margin:0}
  * 1ファイルで配布できるよう index.html に埋め込み、テストはこのブロックを取り出して Node で実行します。
  *
  * - 年分ごとに変わる税額表・控除額は RULES に年分ごとのデータとしてまとめています。
- *   新しい年分に対応するときは、RULES.R7 を元に年分を足し、変わった表だけを差し替えます。
+ *   新しい年分に対応するときは、R8 のように extend() で前の年分を元にし、変わった表だけを差し替えます。
  *   複製に JSON.parse(JSON.stringify(...)) は使わないこと（表の上限の Infinity が null になる）。
  * - simulate(入力, ルール) が計算結果を返します。入力の項目は emptyInput() を見てください。
  * - テスト：node --test tools/kakutei-shinkoku-simulator/tax-engine.test.js
@@ -860,7 +864,59 @@ dl{margin:0}
     }
   };
 
-  var RULES = { R7: deepFreeze(R7) };
+  /* ---------- 令和8年分のルール ---------- */
+
+  // 令和7年分から変わった表だけを差し替える。
+  // 出典：国税庁「源泉所得税の改正のあらまし」（令和8年4月）、タックスアンサー No.1140、
+  // 　　　令和9年度の個人住民税の改正（渋谷区・浦添市ほか）。住民税の基礎控除と非課税限度額は据え置き
+  var R8 = extend(R7, {
+    nenbun: "令和8年分",
+
+    // 給与所得控除：最低保障74万円（令和8・9年分の特例を含む）。220万円超は改正なし
+    kyuyoKojo: [
+      [ 2200000, 0,    740000],
+      [ 3600000, 0.3,   80000],
+      [ 6600000, 0.2,  440000],
+      [ 8500000, 0.1, 1100000],
+      [Infinity, 0,   1950000]
+    ],
+
+    // 基礎控除：62万円に、令和8・9年分は42万円（489万円以下）・5万円（655万円以下）を加算
+    kiso: [
+      [ 4890000, 1040000],
+      [ 6550000,  670000],
+      [23500000,  620000],
+      [24000000,  480000],
+      [24500000,  320000],
+      [25000000,  160000],
+      [Infinity,       0]
+    ],
+
+    // 生命保険料控除：23歳未満の扶養親族がいる人は、所得税の一般（新制度）の上限が6万円（令和8・9年分）
+    seimei: extend(R7.seimei, {
+      shotokuzei: extend(R7.seimei.shotokuzei, {
+        kosodate: {
+          shin: [[30000, 1, 0], [60000, 0.5, 15000], [120000, 0.25, 30000], [Infinity, 0, 60000]],
+          heiyoJogen: 60000
+        }
+      })
+    }),
+
+    // 所得要件は58万円→62万円。配偶者特別控除と特定親族特別控除には、調整控除の人的控除差が無い
+    haigu: extend(R7.haigu, { shotokuYoken: 620000, tokubetsuSa: [0, 0, 0] }),
+    tokuteiShinzoku: extend(R7.tokuteiShinzoku, { shotokuKara: 620000, sa: 0 })
+  });
+
+  var RULES = { R7: deepFreeze(R7), R8: deepFreeze(R8) };
+
+  // base の写しに、changes の項目を上書きしたもの
+  function extend(base, changes){
+    var out = {};
+    [base, changes].forEach(function(src){
+      Object.keys(src).forEach(function(key){ out[key] = src[key]; });
+    });
+    return out;
+  }
 
   function deepFreeze(obj){
     Object.keys(obj).forEach(function(key){
@@ -890,6 +946,7 @@ dl{margin:0}
       shakai: 0,             // 社会保険料
       kakekin: 0,            // 小規模企業共済等掛金（iDeCoなど）
       seimei: { ippanShin: 0, ippanKyu: 0, kaigo: 0, nenkinShin: 0, nenkinKyu: 0 },
+      kosodate: false,       // 23歳未満の扶養親族がいる（令和8・9年分の生命保険料控除の特例）
       jishin: 0,             // 地震保険料
       choki: 0,              // 旧長期損害保険料
       iryo: { self: false, shiharai: 0, hoten: 0, otc: 0 },
@@ -960,8 +1017,10 @@ dl{margin:0}
     if(kyu > 0) return sokusan(T.kyu, kyu);
     return sokusan(T.shin, shin);
   }
-  function seimeiKojo(T, s){
-    var total = seimeiKubun(T, s.ippanShin, s.ippanKyu)
+  // kosodate：23歳未満の扶養親族がいるか。特例のある年分だけ、一般の区分の新制度の表が変わる
+  function seimeiKojo(T, s, kosodate){
+    var ippan = kosodate && T.kosodate ? extend(T, T.kosodate) : T;
+    var total = seimeiKubun(ippan, s.ippanShin, s.ippanKyu)
               + seimeiKubun(T, s.kaigo, 0)
               + seimeiKubun(T, s.nenkinShin, s.nenkinKyu);
     return Math.min(T.gokeiJogen, total);
@@ -1066,8 +1125,8 @@ dl{margin:0}
     // --- 所得控除（所得税・住民税） ---
     var shakai = input.shakai;
     var kakekin = input.kakekin;
-    var seimeiI = seimeiKojo(R.seimei.shotokuzei, input.seimei);
-    var seimeiJ = seimeiKojo(R.seimei.juminzei, input.seimei);
+    var seimeiI = seimeiKojo(R.seimei.shotokuzei, input.seimei, input.kosodate);
+    var seimeiJ = seimeiKojo(R.seimei.juminzei, input.seimei, input.kosodate);
     var jishinI = jishinKojo(R.jishin.shotokuzei, input.jishin, input.choki);
     var jishinJ = jishinKojo(R.jishin.juminzei, input.jishin, input.choki);
     var iryo = iryoKojo(R, input.iryo, gokei);
@@ -1263,7 +1322,7 @@ dl{margin:0}
     for(var i = 0; i < outs.length; i++){ outs[i].textContent = "—"; }
   }
 
-  var RULES = typeof TaxEngine !== "undefined" && TaxEngine.RULES && TaxEngine.RULES.R7;
+  var RULES = typeof TaxEngine !== "undefined" && TaxEngine.RULES;
   if(!RULES){
     showError("計算エンジンを読み込めませんでした。index.html の計算エンジン部分（script id=\"tax-engine\"）にエラーがないか確認してください。");
     return;
@@ -1327,6 +1386,7 @@ dl{margin:0}
         nenkinShin: pos("i-life-nn"),
         nenkinKyu: pos("i-life-no")
       },
+      kosodate: checked("i-kosodate"),
       jishin: pos("i-jishin"),
       choki: pos("i-choki"),
       iryo: { self: radio("med") === "self", shiharai: pos("i-iryo"), hoten: pos("i-hoten"), otc: pos("i-self") },
@@ -1358,6 +1418,7 @@ dl{margin:0}
       ? "年税額 " + YEN(t.nenzei) + "円 から源泉徴収・予定納税分を差し引いた不足額です"
       : (t.sashihiki === 0 ? "過不足はありません" : "年税額 " + YEN(t.nenzei) + "円 に対する納めすぎの分です"));
 
+    setText("r-nenbun", r.nenbun);
     setText("r-iryo-label", k.iryoSelf ? "セルフメディケーション税制" : "医療費控除");
     setText("r-haigu-label", k.haiguTokubetsu ? "配偶者特別控除" : "配偶者控除");
     setText("r-rate-note", t.kazei > 0 ? "（税率 " + Math.round(t.zeiritsu * 100) + "%）" : "");
@@ -1425,12 +1486,17 @@ dl{margin:0}
     var sp = radio("sp") === "yes";
     var sprows = document.querySelectorAll('[data-sp="yes"]');
     for(var j = 0; j < sprows.length; j++){ sprows[j].hidden = !sp; }
+    var nenbun = radio("nenbun");
+    var yearParts = document.querySelectorAll("[data-year]");
+    for(var k = 0; k < yearParts.length; k++){
+      yearParts[k].hidden = yearParts[k].getAttribute("data-year") !== nenbun;
+    }
   }
 
   function update(){
     syncVisibility();
     try {
-      render(TaxEngine.simulate(readInput(), RULES));
+      render(TaxEngine.simulate(readInput(), RULES[radio("nenbun")]));
     } catch(err){
       console.error(err);
       showError(err.message);
@@ -1440,10 +1506,11 @@ dl{margin:0}
   document.addEventListener("input", update);
   document.addEventListener("change", update);
 
-  // 金額・人数の欄をすべて0にし、特定親族の行と記入例の案内を消す
+  // 金額・人数の欄をすべて0にし、記入例の子にもとづくチェックと特定親族の行、記入例の案内を消す
   el("btn-clear").addEventListener("click", function(){
     var fields = document.querySelectorAll(AMOUNT_FIELDS);
     for(var i = 0; i < fields.length; i++){ fields[i].value = "0"; }
+    el("i-kosodate").checked = false;
     kinList.innerHTML = "";
     var flag = document.querySelector(".sample-flag");
     if(flag) flag.hidden = true;
